@@ -1,0 +1,83 @@
+[en default]
+
+DEVELOPMENT_DISCLAIMER = "You are playing a grossly-incomplete development version of this mod.\n\nFeatures and maps are very incomplete, and normally you just wouldn't be playing the project at this stage. But here we are.\n\nYou must be running the latest development version from:\n\nhttp://devbuilds.drdteam.org/zdoom/\n\nDo not post bugs about this version.";
+DEVELOPMENT_UNDERSTAND = "I understand.";
+
+MENU_SELECTRACER = "Select A Kart";
+MENU_SELECTCUP = "Select A Cup";
+
+KART_DOOMGUY = "Doom Guy";
+KART_SHOTGUNGUY = "Shotgun Guy";
+KART_ZOMBIEMAN = "Zombieman";
+KART_HWDUDE = "Heavy Weapon Dude";
+KART_IMP = "Imp";
+KART_LOSTSOUL = "Lost Soul";
+KART_HELLKNIGHT = "Hell Knight";
+KART_REVENANT = "Revenant";
+KART_DEMON = "Demon";
+KART_MANCUBUS = "Mancubus";
+KART_PAINELEMENTAL = "Pain Elemental";
+KART_BARON = "Baron of Hell";
+KART_ARACHNOTRON = "Arachnotron";
+KART_CYBERDEMON = "Cybie Jr.";
+KART_CORVUS = "Corvus";
+KART_DOPEFISH = "Dopefish";
+KART_CAMERON = "Cameron";
+KART_LOCKED = "Locked! Unlock in game";
+
+CUP_PHOBOS = "Knee-Deep In The Tread";
+LEVEL_PHOBOS_01 = "Hangar";
+LEVEL_PHOBOS_02 = "Toxin Refinery";
+LEVEL_PHOBOS_03 = "Phobos Anomaly";
+LEVEL_PHOBOS_BONUS = "<unclaimed>";
+
+CUP_DEIMOS = "The Kerbs Of Hell";
+LEVEL_DEIMOS_01 = "Deimos Anomaly";
+LEVEL_DEIMOS_02 = "Refinery";
+LEVEL_DEIMOS_03 = "Tower of Babel";
+LEVEL_DEIMOS_BONUS = "Spawning Vats";
+
+CUP_INFERNO = "Infernal Combustion Engine";
+LEVEL_INFERNO_01 = "Hell Keep";
+LEVEL_INFERNO_02 = "Mt. Erebus";
+LEVEL_INFERNO_03 = "Dis";
+LEVEL_INFERNO_BONUS = "Pandemonium";
+
+CUP_INDUSTRIAL = "Hell On Wheels";
+LEVEL_INDUSTRIAL_01 = "Entryway";
+LEVEL_INDUSTRIAL_02 = "The Crusher";
+LEVEL_INDUSTRIAL_03 = "Refuelling Depot";
+LEVEL_INDUSTRIAL_BONUS = "Underhalls";
+
+CUP_HOMETOWN = "No Race Like Home";
+LEVEL_HOMETOWN_01 = "Downtown";
+LEVEL_HOMETOWN_02 = "The Inmost Dens";
+LEVEL_HOMETOWN_03 = "The Citadel";
+LEVEL_HOMETOWN_BONUS = "Wolfenstein";
+
+CUP_RTH = "Nitro Of Sin";
+LEVEL_RTH_01 = "Bloodfalls";
+LEVEL_RTH_02 = "The Living End";
+LEVEL_RTH_03 = "Icon of Sin";
+LEVEL_RTH_BONUS = "The Abandoned Mines";
+
+CUP_TEST = "Testing Grounds";
+LEVEL_KARTTEST = "Kart testing grounds";
+
+AUTHOR_BY = "by ";
+AUTHOR_BATANDY = "Batandy";
+AUTHOR_CAPTAINTOENAIL = "CaptainToenail";
+AUTHOR_CHRONOSETH = "Chronoseth";
+AUTHOR_DISCORDANCE = "Discordance";
+AUTHOR_DREADOPP = "Dreadopp";
+AUTHOR_GOOBERMAN = "GooberMan";
+AUTHOR_ICYTUX = "icytux";
+AUTHOR_JIMMY = "Jimmy";
+AUTHOR_KEKSDOSE = "KeksDose";
+AUTHOR_LEDILMAN = "ledilman";
+AUTHOR_MJ79 = "MJ79";
+AUTHOR_SCALLIANO = "scalliano";
+AUTHOR_SGTSHIVERS = "Sgt. Shivers";
+AUTHOR_SOUL = "Soul";
+AUTHOR_TEHREALSALT = "TehRealSalt";
+AUTHOR_XUTAWOO = "XutaWoo";

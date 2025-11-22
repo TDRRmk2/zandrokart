@@ -1,0 +1,156 @@
+//**************************************************************************
+//**
+//** gemath.acs
+//**
+//** A few general purpose math functions
+//**
+//**************************************************************************
+
+function int ToFixed(int value)
+{
+  return value << 16;
+}
+
+function int ToInt(int fixedValue)
+{
+  return fixedValue >> 16;
+}
+
+// Takes a fixed, returns a fixed
+function int FixedToSeconds(int value)
+{
+  return FixedDiv(value, 35.0);
+}
+
+// Takes a fixed, returns a fixed
+function int FixedToTics(int value)
+{
+  return FixedMul(value, 35.0);
+}
+
+// Scalar to byte range (ie 0.0 .. 1.0 maps to 0 .. 255)
+function int FixedToMapValue(int fixedValue)
+{
+  return ToInt(FixedMul(fixedValue, 255.0));
+}
+
+function int FixedAngleToByte(int fixedValue)
+{
+  return (fixedValue >> 8) & 0x000000FF;
+}
+
+function int FixedByteToAngle(int byteAngle)
+{
+  return byteAngle << 8;
+}
+
+function int FixedRoundUp(int fixedValue)
+{
+  return (fixedValue + 0xFFFF) & 0xFFFF0000;
+}
+
+function int FixedRoundDown(int fixedValue)
+{
+  return ((fixedValue - 0xFFFF) & 0xFFFF0000) + 1.0;
+}
+
+function int FixedLerp(int fixedFrom, int fixedTo, int fixedPercent)
+{
+  return fixedFrom + FixedMul((fixedTo - fixedFrom), fixedPercent);
+}
+
+function int FixedSquared(int fixedVal)
+{
+  return FixedMul(fixedVal, fixedVal);
+}
+
+function int FixedCubed(int fixedVal)
+{
+  return FixedMul(FixedMul(fixedVal, fixedVal), fixedVal);
+}
+
+function int FixedAbs(int fixedVal)
+{
+  return fixedVal & 0x0000FFFF;
+}
+
+function int Clamp(int value, int min, int max)
+{
+  if (value < min)
+    return min;
+  else if (value > max)
+    return max;
+  return value;
+}
+
+function int Wrap(int value, int min, int max)
+{
+  int range = max - min;
+  int returnVal = value;
+  while (returnVal < min)
+    returnVal += range;
+  while (returnVal > max)
+    returnVal -= range;
+  
+  return returnVal;
+}
+
+function int Min(int a, int b)
+{
+  if (a < b)
+    return a;
+  return b;
+}
+
+function int Max(int a, int b)
+{
+  if (a > b)
+    return a;
+  return b;
+}
+
+function int AngleDiff( int sourceAngle, int targetAngle )
+{
+  return 0.5 - FixedAbs( FixedAbs( sourceAngle - targetAngle ) - 0.5 );
+}
+
+function int GetXDir( int angle )
+{
+  return cos( angle );
+}
+
+function int GetYDir( int angle )
+{
+  return sin( angle );
+}
+
+function int Dot2D( int planeX, int planeY, int planeD, int testX, int testY )
+{
+  return FixedMul( planeX, testX ) + FixedMul( planeY, testY ) + planeD;
+}
+
+#define VELOCITY_DIVISOR 10.7
+function int GetImpliedVelocity( int prev, int curr )
+{
+  return FixedDiv( curr - prev, VELOCITY_DIVISOR );
+}
+
+// Ripped from http://zdoom.org/wiki/Distance
+// Can't use the new functions until next official ZDoom release
+function int ThingDistance(int tid1, int tid2)
+{
+  int len;
+  int y = getactory(tid1) - getactory(tid2);
+  int x = getactorx(tid1) - getactorx(tid2);
+  int z = getactorz(tid1) - getactorz(tid2);
+  
+  int ang = vectorangle(x,y);
+  if(((ang+0.125)%0.5) > 0.25) len = fixeddiv(y, sin(ang));
+  else len = fixeddiv(x, cos(ang));
+  
+  ang = vectorangle(len, z);
+  if(((ang+0.125)%0.5) > 0.25) len = fixeddiv(z, sin(ang));
+  else len = fixeddiv(len, cos(ang));
+  
+  return len;
+}

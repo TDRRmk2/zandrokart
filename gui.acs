@@ -1,0 +1,334 @@
+//=============================================================================
+// This script is released under the Creative Commons
+// Attribution-NonCommercial-ShareAlike 3.0 Unported license.
+// 
+// More info can be found at http://creativecommons.org/licenses/by-nc-sa/3.0/
+//=============================================================================
+
+//=============================================================================
+// GUI stuff by GooberMan
+//=============================================================================
+
+#define HUDID_BACKGROUND 200
+#define HUDID_ELEMENTBASE 199
+#define HUDID_NUMELEMENTS 99
+#define HUDID_CURSOR HUDID_ELEMENTBASE - HUDID_NUMELEMENTS
+
+#define GUI_NOWRAPTEXT 0x80000000
+
+#define GUI_CURSORSPEED 800.0
+#define GUI_CLIENTMINX 8.0
+#define GUI_CLIENTMAXX 312.0
+#define GUI_CLIENTMINY 12.0
+#define GUI_CLIENTMAXY 228.0
+
+#define GUI_CURSOROUTSIDE 0
+#define GUI_CURSORINSIDE 1
+#define GUI_CURSORDOWN 2
+
+// Center works for both horizontal and vertical values
+#define ALIGN_CENTER  0x0
+#define ALIGN_LEFT    0x1
+#define ALIGN_RIGHT   0x2
+#define ALIGN_TOP     0x4
+#define AlIGN_BOTTOM  0x8
+
+#define ALIGN_HORIZONTALMASK  0x3
+#define ALIGN_VERTICALMASK    0xC
+
+bool guiActive = false;
+int cursorX = 160.0;
+int cursorY = 120.0;
+
+int compTexCol[3] = { CR_DARKGRAY, CR_WHITE, CR_BRICK };
+
+bool elementAdded[ HUDID_NUMELEMENTS ];
+str elementRenderCallback[ HUDID_NUMELEMENTS ];
+str elementClickCallback[ HUDID_NUMELEMENTS ];
+int elemParam1[ HUDID_NUMELEMENTS ];
+int elemParam2[ HUDID_NUMELEMENTS ];
+int elemParam3[ HUDID_NUMELEMENTS ];
+int elementLeft[ HUDID_NUMELEMENTS ];
+int elementTop[ HUDID_NUMELEMENTS ];
+int elementRight[ HUDID_NUMELEMENTS ];
+int elementBottom[ HUDID_NUMELEMENTS ];
+bool elementMouseDown[ HUDID_NUMELEMENTS ];
+int addedElements = 0;
+
+int guiWidth = 320;
+int guiHeight = 240;
+
+function void GUI_NewInstance (void)
+{
+  cursorX = 160.0;
+  cursorY = 120.0;
+  guiWidth = 320;
+  guiHeight = 240;
+  
+  for (int foo = 0; foo < HUDID_NUMELEMENTS; ++foo)
+  {
+    elementAdded[foo] = false;
+    elementRenderCallback[foo] = "";
+    elementClickCallback[foo] = "";
+    elementLeft[foo] = 0;
+    elementTop[foo] = 0;
+    elementRight[foo] = 0;
+    elementBottom[foo] = 0;
+    elementMouseDown[foo] = false;
+  }
+  
+  addedElements = 0;
+}
+
+function void GUI_SetDimensions( int x, int y )
+{
+  guiWidth = x;
+  guiHeight = y;
+  cursorX = ( x << 15 ) & 0xFFFF0000;
+  cursorY = ( y << 15 ) & 0xFFFF0000;
+}
+
+function int GUI_AddElement (str renderCallback, str clickCallback, int p1, int p2, int p3, int x, int y, int width, int height)
+{
+  elementRenderCallback[addedElements] = renderCallback;
+  elementClickCallback[addedElements] = clickCallback;
+  elemParam1[addedElements] = p1;
+  elemParam2[addedElements] = p2;
+  elemParam3[addedElements] = p3;
+  elementLeft[addedElements] = x;
+  elementTop[addedElements] = y;
+  elementRight[addedElements] = x + width;
+  elementBottom[addedElements] = y + height;
+  
+  return addedElements++;
+}
+
+function bool GUI_Active (void)
+{
+  return guiActive;
+}
+
+function int GUI_Parameter1( int element )
+{
+  return elemParam1[ element ];
+}
+
+function int GUI_Parameter2( int element )
+{
+  return elemParam2[ element ];
+}
+
+function int GUI_Parameter3( int element )
+{
+  return elemParam3[ element ];
+}
+
+function void GUI_RenderPlainText(str text, str font, int colour, int layer, int x, int y)
+{
+    SetHudSize(guiWidth, guiHeight, TRUE);
+    
+    int displayX = FixedRoundDown(x) + 0.1;
+    int displayY = FixedRoundDown(y) + 0.1;
+
+    SetFont(font);
+    HudMessageBold(l:text;
+              HUDMSG_PLAIN, HUDID_ELEMENTBASE - layer, colour, displayX, displayY, 0.03);
+}
+
+function void GUI_RenderScaledText( str text, str font, int colour, int alpha, int layer, int alignment, int x, int y, int fixedScale )
+{
+  int invScale = FixedDiv( 1.0, fixedScale );
+  
+  int hudWidth = ToInt( FixedMul( ToFixed( guiWidth ), invScale ) );
+  int hudHeight = ToInt( FixedMul( ToFixed( guiHeight ), invScale ) );
+  
+  int horizAlign = FixedDiv( ToFixed( alignment & ALIGN_HORIZONTALMASK ), 10.0 );
+  int vertAlign = FixedDiv( ToFixed( ( alignment & ALIGN_VERTICALMASK ) >> 2 ), 10.0 );
+  
+  int displayX = FixedRoundDown( FixedMul( x, invScale ) ) + horizAlign;
+  int displayY = FixedRoundDown( FixedMul( y, invScale ) ) + vertAlign; 
+   
+  SetHudSize( hudWidth, hudHeight, TRUE);
+  SetFont(font);
+  HudMessageBold(l:text;
+            HUDMSG_PLAIN | HUDMSG_ALPHA, HUDID_ELEMENTBASE - layer, colour, displayX, displayY, 0.03, alpha );
+}
+
+function void GUI_RenderPlainTextClipped(str text, str font, int colour, int layer, int x, int y, int width, int height, int scrollOffset)
+{
+    SetHudSize(guiWidth, guiHeight, TRUE);
+    SetHUDClipRect(ToInt(x), ToInt(y), ToInt(width), ToInt(height), ToInt(width));
+    
+    int displayX = FixedRoundDown(x) + 0.1;
+    int displayY = FixedRoundDown(y) + 0.1 - scrollOffset;
+
+    SetFont(font);
+    HudMessageBold(l:text;
+              HUDMSG_PLAIN, HUDID_ELEMENTBASE - layer, colour, displayX, displayY, 0.03);
+    
+    SetHUDClipRect(0, 0, 0, 0, 0);
+}
+
+
+function void GUI_RenderText(str text, str font, int state, int layer, int x, int y, bool active)
+{
+    int renderColour = CR_BLACK;
+    
+    if (active)
+        renderColour = compTexCol[state];
+        
+    SetHudSize(guiWidth, guiHeight, TRUE);
+    
+    int displayX = FixedRoundDown(x) + 0.1;
+    int displayY = FixedRoundDown(y) + 0.1;
+
+    SetFont(font);
+    HudMessageBold(l:text;
+              HUDMSG_PLAIN, HUDID_ELEMENTBASE - layer, renderColour, displayX, displayY, 0.03);
+}
+
+function void GUI_RenderTextClipped(str text, str font, int state, int layer, int x, int y, int width, int height, int scrollOffset, bool active)
+{
+    int renderColour = CR_BLACK;
+    
+    if (active)
+        renderColour = compTexCol[state];
+        
+    SetHudSize(guiWidth, guiHeight, TRUE);
+    SetHUDClipRect(ToInt(x), ToInt(y), ToInt(width), ToInt(height), ToInt(width));
+    
+    int displayX = FixedRoundDown(x) + 0.1;
+    int displayY = FixedRoundDown(y) + 0.1 - scrollOffset;
+
+    SetFont(font);
+    HudMessageBold(l:text;
+              HUDMSG_PLAIN, HUDID_ELEMENTBASE - layer, renderColour, displayX, displayY, 0.03);
+}
+
+function void GUI_RenderImage(str image, int layer, int x, int y)
+{
+    SetHudSize(guiWidth, guiHeight, TRUE);
+    
+    int displayX = FixedRoundDown(x) + 0.1;
+    int displayY = FixedRoundDown(y) + 0.1;
+
+    SetFont(image);
+    HudMessageBold(s:"A"; 
+              HUDMSG_PLAIN, HUDID_ELEMENTBASE - layer, CR_UNTRANSLATED, displayX, displayY, 0.03);
+}
+
+function void GUI_RenderScaledImage(str image, int layer, int x, int y, int fixedScale, int alpha)
+{
+    int invScale = FixedDiv( 1.0, fixedScale );
+    
+    int hudWidth = ToInt( FixedMul( ToFixed( guiWidth ), invScale ) );
+    int hudHeight = ToInt( FixedMul( ToFixed( guiHeight ), invScale ) );
+    
+    int displayX = FixedRoundDown( FixedMul( x, invScale ) ) + 0.1;
+    int displayY = FixedRoundDown( FixedMul( y, invScale ) ) + 0.1; 
+     
+    SetHudSize( hudWidth, hudHeight, TRUE);
+    SetFont(image);
+    HudMessageBold(s:"A"; 
+              HUDMSG_PLAIN | HUDMSG_ALPHA, HUDID_ELEMENTBASE - layer, CR_UNTRANSLATED, displayX, displayY, 0.03, alpha);
+}
+
+
+function bool GUI_CheckCursorBounds (int element)
+{
+  return  cursorX >= elementLeft[element]
+    &&    cursorX <= elementRight[element]
+    &&    cursorY >= elementTop[element]
+    &&    cursorY <= elementBottom[element];
+}
+
+script "gui_activate" (int activate)
+{
+  //if (activate != guiActive)
+  {
+    if (activate)
+    {
+      //SetPlayerProperty(0, TRUE, PROP_TOTALLYFROZEN);
+      ACS_NamedExecute("gui_loop", 0);
+    }
+    else
+    {
+      //ACS_NamedTerminate("gui_loop", 0);
+      SetPlayerProperty(0, FALSE, PROP_TOTALLYFROZEN);
+    }
+  }
+  guiActive = activate;
+  
+}
+
+script "gui_loop" (void)
+{
+  while (true)
+  {
+    if (guiActive)
+    {
+      UpdateInput( GUI_CURSORSPEED );
+
+      SetHudSize(guiWidth, guiHeight, TRUE);
+//      SetFont("COMPMON");
+//      HudMessageBold(s:"A"; 
+//                  HUDMSG_PLAIN, HUDID_BACKGROUND, CR_UNTRANSLATED, 0.1, 0.1, 0.03);
+
+      cursorX = Clamp(cursorX - GetXMovement(), 0, ToFixed(guiWidth));
+      cursorY = Clamp(cursorY - GetYMovement(), 0, ToFixed(guiHeight));
+
+      bool mouseDown = Pressed(BT_ATTACK);
+      bool mouseHeld = Held(BT_ATTACK);
+      bool mouseUp = Released(BT_ATTACK);
+      
+      int foo = 0;
+      bool cursorOver = false;
+
+      for (foo = 0; foo < addedElements; ++foo)
+      {
+        cursorOver = GUI_CheckCursorBounds(foo);
+
+        if (mouseDown && cursorOver)
+        {
+          elementMouseDown[foo] = true;
+        }
+        
+        if (mouseUp && cursorOver && elementMouseDown[foo]
+            && StrLen(elementClickCallback[foo]) > 0)
+        {
+            ACS_NamedExecuteWithResult(elementClickCallback[foo], foo);
+        }
+        
+        if (mouseUp)
+          elementMouseDown[foo] = false;
+      }
+      
+      for (foo = 0; foo < addedElements; ++foo)
+      {
+        cursorOver = GUI_CheckCursorBounds(foo);
+        
+        int render = GUI_CURSOROUTSIDE;
+        if (cursorOver && !mouseHeld)
+          render = GUI_CURSORINSIDE;
+        else if (cursorOver && elementMouseDown[foo] && mouseHeld)
+          render = GUI_CURSORDOWN;
+        
+        if (StrLen(elementRenderCallback[foo]) > 0)
+          ACS_NamedExecuteWithResult(elementRenderCallback[foo], render, foo, elementLeft[foo], elementTop[foo]);
+      }
+      
+      int displayX = FixedRoundDown(cursorX) + 0.1;
+      int displayY = FixedRoundDown(cursorY) + 0.1;
+      
+      SetHudSize(guiWidth, guiHeight, TRUE);
+      SetFont("CURSOR");
+      HudMessageBold(s:"A"; 
+                  HUDMSG_PLAIN, HUDID_CURSOR, CR_UNTRANSLATED, displayX, displayY, 0.03);
+
+      SetFont("SMALLFONT");
+      SetHudSize(0, 0, TRUE);
+    }
+    Delay(1);
+  }
+}
+  

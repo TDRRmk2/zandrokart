@@ -1,0 +1,89 @@
+type = "Doom Builder Map Settings Configuration";
+gameconfig = "GZDoom_DoomUDMF.cfg";
+strictpatches = 0;
+
+maps
+{
+	
+	RTHMAP03
+	{
+		
+		resources
+		{
+			
+			resource0
+			{
+				type = 1;
+				location = "C:\\Games\\Doom\\zkart";
+				option1 = 0;
+				option2 = 0;
+				notfortesting = 0;
+			}
+			
+		}
+		
+		defaultfloortexture = "FLOOR0_1";
+		defaultceiltexture = "FLOOR0_1";
+		defaulttoptexture = "MIDBARS1";
+		defaultwalltexture = "MIDBARS1";
+		defaultbottomtexture = "MIDBARS1";
+		custombrightness = 196;
+		customfloorheight = 0;
+		customceilheight = 128;
+		overridefloortexture = false;
+		overrideceiltexture = false;
+		overridetoptexture = false;
+		overridemiddletexture = false;
+		overridebottomtexture = false;
+		overridefloorheight = false;
+		overrideceilheight = false;
+		overridebrightness = false;
+		
+		grid
+		{
+			background = "";
+			backsource = 0;
+			backoffsetx = 0;
+			backoffsety = 0;
+			backscalex = 100;
+			backscaley = 100;
+			gridsize = 16;
+		}
+		
+		
+		fieldtypes
+		{
+			
+			linedef
+			{
+				arg0str = 2;
+			}
+			
+			
+			sidedef
+			{
+				offsetx_bottom = 1;
+				offsetx_top = 1;
+				offsetx_mid = 1;
+				offsety_mid = 1;
+			}
+			
+			
+			sector
+			{
+				xpanningfloor = 1;
+				ypanningfloor = 1;
+			}
+			
+			
+			thing
+			{
+				arg0str = 2;
+			}
+			
+		}
+		
+	}
+	
+}
+

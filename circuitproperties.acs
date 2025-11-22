@@ -1,0 +1,431 @@
+//=============================================================================
+// This script is released under the Creative Commons
+// Attribution-NonCommercial-ShareAlike 3.0 Unported license.
+// 
+// More info can be found at http://creativecommons.org/licenses/by-nc-sa/3.0/
+//=============================================================================
+
+//=============================================================================
+// Circuit Properties by GooberMan
+//=============================================================================
+
+#library "circuitproperties"
+
+#include "zkartcommon.acs"
+
+#define CP_LOBBYMAP                 0
+#define CP_CIRCUITNAME              1
+#define CP_CIRCUITAUTHOR            2
+#define CP_CIRCUITLAPS              3
+#define CP_LEADERCROSSESLAPSCRIPT   4
+#define CP_LEADERLAPCOUNT           5
+#define CP_CAMERA1                  6
+#define CP_CAMERA2                  7
+#define CP_CAMERA3                  8
+#define CP_CAMERA4                  9
+#define CP_AILINE1GOOD              10
+#define CP_AILINE2GOOD              11
+#define CP_AILINE3GOOD              12
+#define CP_AILINE4GOOD              13
+
+#define CP_MAXPROPERTIES            14
+
+#define HUD_WIDTH                   0
+#define HUD_HEIGHT                  1
+
+#define HUD_MAXPROPERTIES           2
+
+#define HUD_DEFAULTWIDTH            400
+#define HUD_DEFAULTHEIGHT           300
+
+#define ERRORS_MAX                  12
+
+#libdefine CIRCUITPROPERTIES_SUCCESS 42
+
+int circuitProperties[ CP_MAXPROPERTIES ];
+bool propertySet[ CP_MAXPROPERTIES ];
+int hudProperties[ HUD_MAXPROPERTIES ];
+str encounteredErrors[ ERRORS_MAX ];
+int numEncounteredErrors = 0;
+
+function void SetLobbyMap( bool isLobby )
+{
+  if( isLobby )
+    circuitProperties[ CP_LOBBYMAP ] = TRUE;
+  else
+    circuitProperties[ CP_LOBBYMAP ] = FALSE;
+  
+  propertySet[ CP_LOBBYMAP ] = true;
+}
+
+function void SetCircuitName( str name )
+{
+  circuitProperties[ CP_CIRCUITNAME ] = name;
+  propertySet[ CP_CIRCUITNAME ] = true;
+}
+
+function void SetCircuitAuthor( str author )
+{
+  circuitProperties[ CP_CIRCUITAUTHOR ] = author;
+  propertySet[ CP_CIRCUITAUTHOR ] = true;
+}
+
+function void SetCircuitLapCount( int laps )
+{
+  circuitProperties[ CP_CIRCUITLAPS ] = laps;
+  propertySet[ CP_CIRCUITLAPS ] = true;
+}
+
+function void SetLeaderCrossesLapLineScript( str scriptName )
+{
+  circuitProperties[ CP_LEADERCROSSESLAPSCRIPT ] = scriptName;
+  propertySet[ CP_LEADERCROSSESLAPSCRIPT ] = true;
+}
+
+function void SetPreviewCameras( int cam1TID, int cam2TID, int cam3TID, int cam4TID )
+{
+  circuitProperties[ CP_CAMERA1 ] = cam1TID;
+  propertySet[ CP_CAMERA1 ] = true;
+
+  circuitProperties[ CP_CAMERA2 ] = cam2TID;
+  propertySet[ CP_CAMERA2 ] = true;
+
+  circuitProperties[ CP_CAMERA3 ] = cam3TID;
+  propertySet[ CP_CAMERA3 ] = true;
+
+  circuitProperties[ CP_CAMERA4 ] = cam4TID;
+  propertySet[ CP_CAMERA4 ] = true;
+}
+
+// Center works for both horizontal and vertical values
+#define ALIGN_CENTER  0x0
+#define ALIGN_LEFT    0x1
+#define ALIGN_RIGHT   0x2
+#define ALIGN_TOP     0x4
+#define AlIGN_BOTTOM  0x8
+
+#define ALIGN_HORIZONTALMASK  0x3
+#define ALIGN_VERTICALMASK    0xC
+
+function void CP_RenderPlainText( str text, str font, int colour, int layer, int x, int y, int fixedDelay )
+{
+  int displayX = FixedRoundDown(x) + 0.1;
+  int displayY = FixedRoundDown(y) + 0.1;
+
+  SetHudSize( hudProperties[ HUD_WIDTH ], hudProperties[ HUD_HEIGHT ], TRUE);
+  SetFont(font);
+  HudMessageBold(l:text;
+            HUDMSG_PLAIN, layer, colour, displayX, displayY, fixedDelay );
+}
+
+function void CP_RenderScaledText( str text, str font, int colour, int alpha, int layer, int alignment, int x, int y, int fixedScale, int fixedDelay )
+{
+  int invScale = FixedDiv( 1.0, fixedScale );
+  
+  int hudWidth = ToInt( FixedMul( ToFixed( hudProperties[ HUD_WIDTH ] ), invScale ) );
+  int hudHeight = ToInt( FixedMul( ToFixed( hudProperties[ HUD_HEIGHT ] ), invScale ) );
+  
+  int horizAlign = FixedDiv( ToFixed( alignment & ALIGN_HORIZONTALMASK ), 10.0 );
+  int vertAlign = FixedDiv( ToFixed( ( alignment & ALIGN_VERTICALMASK ) >> 2 ), 10.0 );
+  
+  int displayX = FixedRoundDown( FixedMul( x, invScale ) ) + horizAlign;
+  int displayY = FixedRoundDown( FixedMul( y, invScale ) ) + vertAlign; 
+   
+  SetHudSize( hudWidth, hudHeight, TRUE);
+  SetFont(font);
+  HudMessageBold(l:text;
+            HUDMSG_PLAIN | HUDMSG_ALPHA, layer, colour, displayX, displayY, fixedDelay, alpha );
+}
+
+function void AddError( str errorString )
+{
+  if( numEncounteredErrors == ERRORS_MAX )
+  {
+    encounteredErrors[ ERRORS_MAX - 1 ] = "*** More errors exist. Resolve all other errors first.";
+  }
+  else
+  {
+    encounteredErrors[ numEncounteredErrors ] = errorString;
+    ++numEncounteredErrors;
+  }
+}
+
+function bool HasErrors( void )
+{
+  return numEncounteredErrors != 0;
+}
+
+function void PrintErrors( void )
+{
+  if( ThingCountName( "ScreenshotMode", 0 ) > 0 )
+    return;
+
+  int errorString = StrParam( s:"The following errors were encountered:\n\n" );
+  for( int err = 0; err < numEncounteredErrors; ++err )
+  {
+    errorString = StrParam( s:errorString, s:"- ", s:encounteredErrors[ err ], s:"\n" );
+  }
+  
+  CP_RenderScaledText( errorString, "CONFONT", CR_GREEN, 0.8, 500, ALIGN_LEFT | ALIGN_TOP, 20.0, 50.0, 0.7, 0.0 );
+}
+
+function void CP_SetKartCamera( int camTID )
+{
+  for( int kartTID = KART_FIRSTACTORTID; kartTID < KART_FIRSTACTORTID + 8; ++kartTID )
+  {
+    SetUserVariable( kartTID, "user_viewCamTID", camTID );
+  }  
+
+  Thing_Deactivate( camTID );
+  Thing_Activate( camTID );
+  ChangeCamera( camTID, TRUE, FALSE );
+}
+
+function bool CP_TestCircuitIntegrity( int firstWaypointTID, str waypointClass, bool adjustAngles, bool reportErrors )
+{
+  if( ThingCountName( waypointClass, firstWaypointTID ) == 0 )
+  {
+    if( reportErrors )
+      AddError( StrParam( s:waypointClass, s:" not found" ) );
+      
+    return false;
+  }
+
+  bool foundStartAgain = false;
+  int nextSearchTID = firstWaypointTID;
+  int prevSearchTID = 0;
+  int totalRaceDistance = 0;
+
+  int totalWaypoints = 0;    
+  while( !foundStartAgain )
+  {
+    prevSearchTID = nextSearchTID;
+    nextSearchTID = GetUserVariable( nextSearchTID, "user_nextWaypoint" );
+    if( nextSearchTID == 0 )
+      break;
+    else if( nextSearchTID == firstWaypointTID )
+      foundStartAgain = true;
+    
+    SetUserVariable( nextSearchTID, "user_prevWaypoint", prevSearchTID );
+    SetUserVariable( nextSearchTID, "user_isMainPathNode", 1 );
+    totalRaceDistance += ThingDistance( prevSearchTID, nextSearchTID );
+    ++totalWaypoints;
+  }
+  
+  if( !foundStartAgain )
+  {
+    if( reportErrors )
+      AddError( StrParam( s:"Race line ", s:waypointClass, s:" is incomplete" ) );
+    return false;
+  }
+  
+  foundStartAgain = false;
+  nextSearchTID = firstWaypointTID;
+  prevSearchTID = 0;
+  int currRaceDistance = 0;
+    
+  while( !foundStartAgain )
+  {
+    prevSearchTID = nextSearchTID;
+    nextSearchTID = GetUserVariable( nextSearchTID, "user_nextWaypoint" );
+    
+    if( adjustAngles )
+    {
+      int newAngle = VectorAngle( GetActorX( nextSearchTID ) - GetActorX( prevSearchTID ), GetActorY( nextSearchTID ) - GetActorY( prevSearchTID ) );
+      SetActorAngle( prevSearchTID, newAngle );
+    }
+    
+    currRaceDistance += ThingDistance( prevSearchTID, nextSearchTID );
+    
+    SetUserVariable( nextSearchTID, "user_percentageOfLap", FixedDiv( currRaceDistance, totalRaceDistance ) );
+
+    if( nextSearchTID == firstWaypointTID )
+      foundStartAgain = true;
+  }
+  return true;
+}
+
+script "circuitproperties" OPEN
+{
+  for( int property = 0; property < CP_MAXPROPERTIES; ++property )
+  {
+    circuitProperties[ property ] = 0;
+    propertySet[ property ] = false;
+  }
+  
+  hudProperties[ HUD_WIDTH ] = HUD_DEFAULTWIDTH;
+  hudProperties[ HUD_HEIGHT ] = HUD_DEFAULTHEIGHT;
+  
+  bool isLobby = ThingCountName( "LobbyIndicator", 0 ) > 0;
+    
+  int result = 0;
+  if( isLobby )
+  {
+    SetLobbyMap( true );
+    result = ACS_NamedExecuteWithResult( "circuitproperties_lobbysetup" );
+  }
+  else
+  {
+    result = ACS_NamedExecuteWithResult( "circuitproperties_setup" );
+  }
+  
+  if( result != CIRCUITPROPERTIES_SUCCESS )
+    AddError( "circuitproperties_setup did not return CIRCUITPROPERTIES_SUCCESS." );
+    
+  CP_TestCircuitIntegrity( KART_FIRSTWAYPOINTTID, "RaceLineLapMarker", false, !isLobby );
+  if( CP_TestCircuitIntegrity( KART_AILINE1TID, "AILine1Marker", true, true ) )
+    circuitProperties[ CP_AILINE1GOOD ] = TRUE;
+  if( CP_TestCircuitIntegrity( KART_AILINE2TID, "AILine2Marker", true, false ) )
+    circuitProperties[ CP_AILINE2GOOD ] = TRUE;
+  if( CP_TestCircuitIntegrity( KART_AILINE3TID, "AILine3Marker", true, false ) )
+    circuitProperties[ CP_AILINE3GOOD ] = TRUE;
+  if( CP_TestCircuitIntegrity( KART_AILINE4TID, "AILine4Marker", true, false ) )
+    circuitProperties[ CP_AILINE4GOOD ] = TRUE;
+
+  if( HasErrors() )
+  {
+    PrintErrors();
+  }
+  
+  if( !HasErrors() && !isLobby )
+  {
+    Delay( 1 );
+    
+    CP_RenderScaledText( circuitProperties[ CP_CIRCUITNAME ], "BIGFONT", CR_RED, 1.0, 10, ALIGN_LEFT, 10.0, 200.0, 1.4, 10.0 );
+    int authorParam = StrParam( l:"AUTHOR_BY", l:circuitProperties[ CP_CIRCUITAUTHOR ] );
+    CP_RenderScaledText( authorParam, "CONFONT", CR_DARKGREEN , 1.0, 11, ALIGN_LEFT, 30.0, 215.0, 1.4, 10.25 );
+
+    CP_SetKartCamera( circuitProperties[ CP_CAMERA1 ] );    
+    Delay( 85 );
+    CP_SetKartCamera( circuitProperties[ CP_CAMERA2 ] );    
+    Delay( 85 );
+    CP_SetKartCamera( circuitProperties[ CP_CAMERA3 ] );    
+    Delay( 85 );
+    CP_SetKartCamera( circuitProperties[ CP_CAMERA4 ] );    
+    Delay( 85 );
+    CP_SetKartCamera( 0 );
+
+    Delay(35);
+  
+    for( int countDown = 3; countDown >= 1; --countDown )
+    {
+      int numberString = StrParam( d:countDown, s:"..." );
+      
+      for( int delayCounter = 35; delayCounter > 0; --delayCounter )
+      {
+        int alpha = 0.5 + FixedDiv( ToFixed( delayCounter ), 70.0 );
+        CP_RenderScaledText( numberString, "CONFONT", CR_BRICK, alpha, 10, ALIGN_CENTER, 200.0, 150.0, 4.0, 0.03);
+        Delay( 1 );
+      }
+    }
+  
+    CP_RenderScaledText( "GO!", "CONFONT", CR_BRICK, 1.0, 10, ALIGN_CENTER, 200.0, 150.0, 4.0, 3.0 );
+  }
+  else
+  {
+    Delay(5);
+    if( !isLobby )
+      CP_RenderScaledText( "DEVMAP!", "CONFONT", CR_BRICK, 1.0, 10, ALIGN_CENTER, 200.0, 150.0, 4.0, 3.0 );
+  }
+  
+  ACS_NamedExecute( "circuitproperties_racemanager", 0);
+}
+
+script "circuitproperties_racemanager" (void)
+{
+  int kartTID = 0;
+  int firstWaypoint = KART_FIRSTWAYPOINTTID;
+  bool playerControlled = false;
+    
+  for( kartTID = KART_FIRSTACTORTID; kartTID < KART_FIRSTACTORTID + KART_COUNT; ++kartTID )
+  {
+    playerControlled = GetUserVariable( kartTID, "user_playerControlled" ) == TRUE;
+    firstWaypoint = KART_FIRSTWAYPOINTTID;
+    if( !playerControlled )
+    {
+      // TODO: Clean this up once more AI lines are implemented
+      int preferredLine = ( kartTID - KART_FIRSTACTORTID ) % 4;
+      if( circuitProperties[ CP_AILINE1GOOD + preferredLine ] == TRUE )
+        firstWaypoint = KART_AILINE1TID + preferredLine * 100;
+      else if( circuitProperties[ CP_AILINE1GOOD + ( preferredLine % 2 ) ] == TRUE )
+        firstWaypoint = KART_AILINE1TID + ( preferredLine % 2 ) * 100;
+      else if( circuitProperties[ CP_AILINE1GOOD ] == TRUE )
+        firstWaypoint = KART_AILINE1TID;
+    }
+    
+    SetUserVariable( kartTID, "user_nextWaypoint", firstWaypoint ); // KART_FIRSTWAYPOINTTID );
+    SetUserVariable( kartTID, "user_currentLap", 1 );
+    SetUserVariable( kartTID, "user_lapPercentage", 0xFFFFFFFF );
+    SetActorState( kartTID, "Stopped" );
+  }
+
+  bool raceFinished = false;
+  int countdownToNextMap = 0x7FFFFFFF; // You need to be in a single race for about two years before this will auto boot you out...
+   
+  while( !raceFinished )
+  {  
+    Delay( 1 );
+    
+    --countdownToNextMap;
+    raceFinished = (countdownToNextMap <= 0);
+  
+    for( kartTID = KART_FIRSTACTORTID; kartTID < KART_FIRSTACTORTID + KART_COUNT; ++kartTID )
+    {
+      playerControlled = GetUserVariable( kartTID, "user_playerControlled" ) == TRUE;
+      firstWaypoint = KART_FIRSTWAYPOINTTID;
+      if( circuitProperties[ CP_AILINE1GOOD ] == TRUE && !playerControlled )
+        firstWaypoint = KART_AILINE1TID;
+      
+      int targetWaypoint = GetUserVariable( kartTID, "user_nextWaypoint" );
+      
+      int targetAngle = GetActorAngle( targetWaypoint );
+      int targetX = GetActorX( targetWaypoint );
+      int targetY = GetActorY( targetWaypoint );
+      
+      int planeX = GetXDir( targetAngle );
+      int planeY = GetYDir( targetAngle );
+      int planeD = -Dot2D( planeX, planeY, 0.0, targetX, targetY );
+
+      int distanceToWaypoint = Dot2D( planeX, planeY, planeD, GetActorX( kartTID ), GetActorY( kartTID ) );
+      if( distanceToWaypoint >= 0 )
+      {
+        SetUserVariable( kartTID, "user_nextWaypoint", GetUserVariable( targetWaypoint, "user_nextWaypoint" ) );
+        if( targetWaypoint == firstWaypoint )
+        {
+          if( GetUserVariable( kartTID, "user_lapPercentage" ) == 0xFFFFFFFF )
+          {
+            SetUserVariable( kartTID, "user_lapPercentage", 0 );
+          }
+          else
+          {
+            int currentLap = GetUserVariable( kartTID, "user_currentLap" ) + 1;
+            if( currentLap > circuitProperties[ CP_LEADERLAPCOUNT ] )
+            {
+              circuitProperties[ CP_LEADERLAPCOUNT ] = currentLap;
+              if( propertySet[ CP_LEADERCROSSESLAPSCRIPT ] )
+                ACS_NamedExecute( circuitProperties[ CP_LEADERCROSSESLAPSCRIPT ], 0, currentLap );
+              
+              if( currentLap > circuitProperties[ CP_CIRCUITLAPS ] )
+              {
+                PrintBold( s:"A winner has been found, exiting map in 5 seconds" );
+                countdownToNextMap = 175;
+              }
+            }
+            SetUserVariable( kartTID, "user_currentLap", currentLap);
+            
+            if( playerControlled && currentLap > circuitProperties[ CP_CIRCUITLAPS ] )
+            {
+              SetUserVariable( kartTID, "user_playerControlled", 0 );
+              SetUserVariable( kartTID, "user_nextWaypoint", KART_AILINE1TID );
+            }
+          }
+        }
+        
+        // We need to handle the next waypoint while we're here. So decrement one from the kart TID and off we go again.
+        --kartTID;
+      }      
+    }
+  }
+  
+  Exit_Normal(0);
+}

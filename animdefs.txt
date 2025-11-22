@@ -1,0 +1,9 @@
+texture ZK_SIGN1
+    allowdecals
+    pic ZK_SIGN1 tics 10
+    pic ZK_SIGN2 tics 10
+    
+texture ZK_SIGN3
+    allowdecals
+    pic ZK_SIGN3 tics 10
+    pic ZK_SIGN4 tics 10

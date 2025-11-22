@@ -1,0 +1,17 @@
+
+ACTOR ZKartIconOfSin : BossBrain replaces BossBrain
+{
+  States
+  {
+  Death:
+    BBRN A 100 A_BrainScream
+    BBRN AA 10
+    BBRN A -1
+    Stop
+  }
+}
+
+ACTOR ZKartExplosiveBarrel : ExplosiveBarrel replaces ExplosiveBarrel
+{
+  +PUSHABLE
+}

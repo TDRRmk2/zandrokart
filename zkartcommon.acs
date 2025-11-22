@@ -1,0 +1,28 @@
+//=============================================================================
+// This script is released under the Creative Commons
+// Attribution-NonCommercial-ShareAlike 3.0 Unported license.
+// 
+// More info can be found at http://creativecommons.org/licenses/by-nc-sa/3.0/
+//=============================================================================
+
+//=============================================================================
+// zkartcommon.acs
+//
+// Use this instead of zcommon.acs
+//=============================================================================
+
+#include "zcommon.acs"
+#include "gemath.acs"
+#include "geinput.acs"
+
+#define ONETIC 0.02857
+
+#define KART_FIRSTSPAWNTID          30001
+#define KART_FIRSTWAYPOINTTID       30101
+#define KART_AILINE1TID             30201
+#define KART_AILINE2TID             30301
+#define KART_AILINE3TID             30401
+#define KART_AILINE4TID             30501             
+#define KART_FIRSTACTORTID          30601
+#define KART_FIRSTPLAYERTID         30701
+#define KART_COUNT                  8

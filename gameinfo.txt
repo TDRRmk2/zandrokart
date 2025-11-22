@@ -1,0 +1,4 @@
+iwad = "doom2.wad"
+startuptitle = "Z-KART! Check out its majesty!"
+startuptype = "Hexen"
+startupcolors = "EF EF 00", "10 10 CF"

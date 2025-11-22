@@ -1,0 +1,36 @@
+terrain standardfriction
+{
+  friction 2.0
+}
+
+terrain standardwater
+{
+  friction 1.8
+  liquid
+}
+
+defaultterrain standardfriction
+
+floor FWATER1 standardwater
+floor FWATER2 standardwater
+floor FWATER3 standardwater
+floor FWATER4 standardwater
+
+floor LAVA1 standardwater
+floor LAVA2 standardwater
+floor LAVA3 standardwater
+floor LAVA4 standardwater
+
+floor NUKAGE1 standardwater
+floor NUKAGE2 standardwater
+floor NUKAGE3 standardwater
+floor NUKAGE4 standardwater
+
+floor SLIME01 standardwater
+floor SLIME02 standardwater
+floor SLIME03 standardwater
+floor SLIME04 standardwater
+floor SLIME05 standardwater
+floor SLIME06 standardwater
+floor SLIME07 standardwater
+floor SLIME08 standardwater

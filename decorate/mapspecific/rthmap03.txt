@@ -1,0 +1,30 @@
+ACTOR DoomGuyIconDestroyer 32001
+{
+  //$Category Z-Kart map specific
+  //$Title "Doom Guy (Icon destroyer)"
+  
+  Radius 16
+  Height 56
+  Damage 9001
+
+  +ISMONSTER
+  +SOLID
+  -COUNTKILL
+
+  AttackSound "weapons/rocklf"
+
+  States
+  {
+  Spawn:
+    PLAY A 1
+    Goto Idle
+  Idle:
+    PLAY A 35
+    Loop
+  PewPew:
+    PLAY E 7
+    PLAY F 6 BRIGHT A_CustomMissile( "Rocket", 24, 0, 0, CMF_AIMDIRECTION )
+    PLAY E 12
+    Goto Idle
+  }
+}

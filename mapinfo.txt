@@ -1,0 +1,187 @@
+ClearEpisodes
+
+GameInfo
+{
+	PlayerClasses = "ZKartPlayer"
+}
+
+defaultmap
+{
+  NoIntermission
+	NoJump
+	NoCrouch
+	CheckSwitchRange
+	AllowMonsterTelefrags
+	AirControl = 0
+	Gravity = 650
+}
+
+cluster 20
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+}
+
+cluster 30
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+	exittext = "Knee-Deep In The Tread is over!"
+}
+
+cluster 31
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+	exittext = "The Kerbs Of Hell is over!"
+}
+
+cluster 32
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+	exittext = "Infernal Combustion Engine is over!"
+}
+
+cluster 33
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+	exittext = "Hell On Wheels is over!"
+}
+
+cluster 34
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+	exittext = "No Race Like Home is over!"
+}
+
+cluster 35
+{
+	music = "D_READ_M"
+	flat = "MFLR8_1"
+	exittext = "Nitro Of Sin is over!"
+}
+
+map LOBBY "Lobby"
+{
+	cluster = 20
+	levelnum = 201
+  sky1 = SKY1, 0.0
+	music = "D_BETWEE"
+}
+
+map KARTTEST lookup LEVEL_KARTTEST
+{
+	cluster = 20
+	levelnum = 299
+  sky1 = SKY1, 0.0
+	music = "ZKDODGY"
+	next = "LOBBY"
+}
+
+map PHOMAP01 lookup LEVEL_PHOBOS_01
+{
+  cluster = 30
+  levelnum = 301
+  sky1 = SKY4, 0.0
+	music = "D_STALKS"
+	next = "PHOMAP03"
+}
+
+map PHOMAP03 lookup LEVEL_PHOBOS_03
+{
+  cluster = 30
+  levelnum = 303
+  sky1 = SKY4, 0.0
+	music = "D_STALKS"
+	next = "LOBBY"
+}
+
+map DEIMAP01 lookup LEVEL_DEIMOS_01
+{
+  cluster = 31
+  levelnum = 311
+  sky1 = SKY5, 0.0
+	music = "D_STALKS"
+	next = "DEIMAP02"
+}
+
+map DEIMAP02 lookup LEVEL_DEIMOS_02
+{
+  cluster = 31
+  levelnum = 312
+  sky1 = SKY5, 0.0
+	music = "D_STALKS"
+	next = "DEIMAP03"
+}
+
+map DEIMAP03 lookup LEVEL_DEIMOS_03
+{
+  cluster = 31
+  levelnum = 313
+  sky1 = SKY5, 0.0
+  music = "D_STALKS"
+  next = "LOBBY"
+}
+
+map INFMAP01 lookup LEVEL_INFERNO_01
+{
+  cluster = 32
+  levelnum = 321
+  sky1 = SKY6, 0.0
+	music = "D_STALKS"
+	next = "INFMAP02"
+}
+
+map INFMAP02 lookup LEVEL_INFERNO_02
+{
+  cluster = 32
+  levelnum = 322
+  sky1 = SKY6, 0.0
+	music = "D_STALKS"
+	next = "LOBBY"
+}
+
+map INDMAP01 LEVEL_INDUSTRIAL_01
+{
+  cluster = 33
+  levelnum = 331
+  sky1 = SKY1, 0.0
+	music = "D_STALKS"
+	next = "INDMAP02"
+}
+
+map INDMAP02 lookup LEVEL_INDUSTRIAL_02
+{
+  cluster = 33
+  levelnum = 332
+  sky1 = SKY1, 0.0
+	music = "D_STALKS"
+	next = "LOBBY"
+}
+
+map HOMMAP04 lookup LEVEL_HOMETOWN_BONUS
+{
+  cluster = 34
+  levelnum = 341
+  sky1 = SKY3, 0.0
+	music = "D_EVIL"
+	next = "LOBBY"
+}
+
+map RTHMAP03 lookup LEVEL_RTH_03
+{
+  cluster = 35
+  levelnum = 353
+  sky1 = SKY3, 0.0
+  music = "D_STALKS"
+  next = "LOBBY"
+}
+
+episode LOBBY
+{
+  name = "Lobby"
+  key = "L"
+}

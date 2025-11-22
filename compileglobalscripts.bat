@@ -1,0 +1,6 @@
+@set PATH=%PATH; "C:\Program Files (x86)\GZDoom Builder 1.13a\Compilers\ZDoom"
+@echo Compiling kart physics...
+@acc kartphysics.acs acs\kartphysics.o
+@echo
+@echo Compiling circuit properties...
+@acc circuitproperties.acs acs\circuitproperties.o

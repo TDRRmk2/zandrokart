@@ -1,0 +1,34 @@
+user int cl_controlmode = 0;
+user int cl_camdist = 72;
+
+server noarchive string zkg_racer1Class = "Revenant";
+server noarchive int zkg_racer1Start = 7;
+server noarchive bool zkg_racer1IsPlayer = true;
+
+server noarchive string zkg_racer2Class = "Imp";
+server noarchive int zkg_racer2Start = 1;
+server noarchive bool zkg_racer2IsPlayer = false;
+
+server noarchive string zkg_racer3Class = "ZombieMan";
+server noarchive int zkg_racer3Start = 2;
+server noarchive bool zkg_racer3IsPlayer = false;
+
+server noarchive string zkg_racer4Class = "HWDude";
+server noarchive int zkg_racer4Start = 3;
+server noarchive bool zkg_racer4IsPlayer = false;
+
+server noarchive string zkg_racer5Class = "Arachnotron";
+server noarchive int zkg_racer5Start = 0;
+server noarchive bool zkg_racer5IsPlayer = false;
+
+server noarchive string zkg_racer6Class = "ShotgunGuy";
+server noarchive int zkg_racer6Start = 4;
+server noarchive bool zkg_racer6IsPlayer = false;
+
+server noarchive string zkg_racer7Class = "Cyberdemon";
+server noarchive int zkg_racer7Start = 5;
+server noarchive bool zkg_racer7IsPlayer = false;
+
+server noarchive string zkg_racer8Class = "Mancubus";
+server noarchive int zkg_racer8Start = 6;
+server noarchive bool zkg_racer8IsPlayer = false;

@@ -1,0 +1,45 @@
+
+int cachedInputPrev = 0;
+int cachedInputCurr = 0;
+int xMovement = 0;
+int yMovement = 0;
+
+function bool Pressed(int button)
+{
+  return (cachedInputCurr & button) != 0 && (cachedInputPrev & button) == 0;
+}
+
+function bool Held(int button)
+{
+  return (cachedInputCurr & button) != 0 && (cachedInputPrev & button) != 0;
+}
+
+function bool Released(int button)
+{
+  return (cachedInputCurr & button) == 0 && (cachedInputPrev & button) != 0;
+}
+
+function int GetXMovement(void)
+{
+  return xMovement;
+}
+
+function int GetYMovement(void)
+{
+  return yMovement;
+}
+
+function void UpdateInput (int movementScale)
+{
+  bool freelook = GetCVar("freelook") == TRUE; 
+  bool inverted = GetCVar("invertmouse") == TRUE;
+       
+  cachedInputCurr = GetPlayerInput(-1, INPUT_BUTTONS);
+  cachedInputPrev = GetPlayerInput(-1, INPUT_OLDBUTTONS);
+  xMovement = FixedMul(GetPlayerInput(-1, INPUT_YAW), movementScale);
+  yMovement = FixedMul(GetPlayerInput(-1, INPUT_PITCH), movementScale);
+
+  // Should just be able to xor the highest bit...      
+  if (freelook && inverted)
+    yMovement = FixedMul(yMovement, -1.0);
+}
